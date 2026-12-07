@@ -156,6 +156,13 @@ func (d *DuckDBDriver) Connect(ctx context.Context, settings backend.DataSourceI
 		options.Set("home_directory", homeDir)
 	}
 
+	// Lets initSql LOAD a locally built extension, e.g. the patched adbc_scanner
+	// of the-pond. DuckDB only accepts this when the database is opened, so it
+	// cannot be a SET in initSql.
+	if config.AllowUnsignedExtensions {
+		options.Set("allow_unsigned_extensions", "true")
+	}
+
 	// A MotherDuck database is attached onto an in-memory base, which cannot
 	// itself be read-only, so that case is handled on the ATTACH instead.
 	if config.ReadOnly && !strings.HasPrefix(cleanPath, "md:") {
